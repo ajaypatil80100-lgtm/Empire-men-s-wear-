@@ -1,0 +1,212 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Empire Men's Wear</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101114;color:white;font-family:Arial,sans-serif}
+header{background:#202126;padding:20px;text-align:center;border-bottom:2px solid #c9a44c}
+h1{color:#e7c36b;margin:0}
+nav{display:flex;flex-wrap:wrap;gap:7px;padding:12px}
+button{background:#c9a44c;color:#111;border:0;padding:11px;border-radius:7px;font-weight:bold;cursor:pointer}
+nav button{flex:1;min-width:90px}
+main{padding:14px;max-width:800px;margin:auto}
+.card{background:#202126;padding:15px;border-radius:10px;margin:12px 0}
+h2{color:#e7c36b;font-size:19px}
+input,select{width:100%;padding:12px;margin:6px 0 12px;background:#303138;color:white;border:1px solid #555;border-radius:6px}
+label{color:#ddd;font-size:14px}
+.big{font-size:25px;color:#e7c36b;font-weight:bold}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:9px;border-bottom:1px solid #555;text-align:left}
+section{display:none}
+section.active{display:block}
+small{color:#bbb}
+</style>
+</head>
+<body>
+<header>
+<h1>♛ EMPIRE</h1>
+<p>MEN'S WEAR | SHOP MANAGEMENT</p>
+</header>
+
+<nav>
+<button onclick="show('home')">Home</button>
+<button onclick="show('stock')">Stock</button>
+<button onclick="show('purchase')">Purchase</button>
+<button onclick="show('sale')">Sales</button>
+<button onclick="show('customer')">Customers</button>
+<button onclick="show('expense')">Expenses</button>
+<button onclick="show('report')">Reports</button>
+</nav>
+
+<main>
+<section id="home" class="active">
+<div class="card"><h2>Welcome to Empire</h2>
+<p>Today's Sales</p><div class="big" id="todaySale">₹0</div></div>
+<div class="card"><p>Today's Gross Profit</p><div class="big" id="todayProfit">₹0</div></div>
+<div class="card"><p>Total Stock Pieces</p><div class="big" id="totalStock">0</div></div>
+<div class="card"><p>Customer Outstanding</p><div class="big" id="due">₹0</div></div>
+</section>
+
+<section id="stock">
+<div class="card">
+<h2>Add New Product</h2>
+<label>Product Name</label><input id="pname" placeholder="Shirt / Jeans / T-Shirt">
+<label>Category</label><input id="cat" placeholder="Shirt, Jeans, etc.">
+<label>Size</label><select id="size">
+<option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option><option>Free Size</option>
+</select>
+<label>Quantity</label><input id="qty" type="number" placeholder="Pieces">
+<label>Purchase Rate (₹)</label><input id="cost" type="number" placeholder="Buying price per piece">
+<label>Fixed Selling Rate (₹)</label><input id="price" type="number" placeholder="Selling price per piece">
+<button onclick="addProduct()">Save Product</button>
+</div>
+<div class="card">
+<h2>Search Stock</h2>
+<input id="search" placeholder="Search product..." oninput="renderStock()">
+<div id="stockList"></div>
+</div>
+</section>
+
+<section id="purchase">
+<div class="card">
+<h2>Purchase Entry</h2>
+<select id="buyProduct"></select>
+<label>Quantity Purchased</label><input id="buyQty" type="number">
+<label>Purchase Rate per Piece (₹)</label><input id="buyRate" type="number">
+<button onclick="purchase()">Save Purchase</button>
+</div>
+</section>
+
+<section id="sale">
+<div class="card">
+<h2>Sales Entry</h2>
+<label>Product</label><select id="sellProduct"></select>
+<label>Quantity Sold</label><input id="sellQty" type="number">
+<label>Selling Rate per Piece (₹)</label><input id="sellRate" type="number">
+<label>Customer Name</label><input id="sellCustomer" placeholder="Customer name">
+<label>Customer Mobile</label><input id="sellPhone" placeholder="Mobile number">
+<label>Amount Received (₹)</label><input id="received" type="number" placeholder="Full or partial payment">
+<button onclick="sell()">Save Sale & WhatsApp Bill</button>
+</div>
+<div class="card"><h2>Recent Sales</h2><div id="salesList"></div></div>
+</section>
+
+<section id="customer">
+<div class="card">
+<h2>Customer Records</h2>
+<div id="customerList"></div>
+</div>
+</section>
+
+<section id="expense">
+<div class="card">
+<h2>Add Shop Expense</h2>
+<label>Expense Name</label><input id="expenseName" placeholder="Rent / Electricity / Salary">
+<label>Amount (₹)</label><input id="expenseAmount" type="number">
+<button onclick="addExpense()">Save Expense</button>
+</div>
+<div class="card"><h2>Expense History</h2><div id="expenseList"></div></div>
+</section>
+
+<section id="report">
+<div class="card">
+<h2>Business Reports</h2>
+<p>Total Sales: <b id="allSales">₹0</b></p>
+<p>Total Purchase: <b id="allPurchase">₹0</b></p>
+<p>Gross Profit: <b id="allProfit">₹0</b></p>
+<p>Total Expenses: <b id="allExpenses">₹0</b></p>
+<p>Net Profit: <b id="netProfit">₹0</b></p>
+</div>
+<div class="card">
+<h2>Data Backup</h2>
+<button onclick="backup()">Download Backup</button>
+</div>
+</section>
+</main>
+
+<script>
+let data=JSON.parse(localStorage.getItem('empireData')||'{"products":[],"sales":[],"purchases":[],"expenses":[],"customers":[]}');
+
+function save(){localStorage.setItem('empireData',JSON.stringify(data));refresh()}
+function money(n){return '₹'+Number(n||0).toLocaleString('en-IN')}
+function show(id){
+document.querySelectorAll('main section').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');refresh();
+}
+function addProduct(){
+let name=pname.value.trim(),q=+qty.value,c=+cost.value,p=+price.value;
+if(!name||q<=0||c<=0||p<=0)return alert('Please enter valid product details');
+data.products.push({id:Date.now(),name,cat:cat.value,size:size.value,qty:q,cost:c,price:p});
+pname.value=cat.value=qty.value=cost.value=price.value='';
+save();alert('Product saved');
+}
+function renderStock(){
+let s=(search.value||'').toLowerCase();
+stockList.innerHTML='<table><tr><th>Product</th><th>Size</th><th>Qty</th><th>Cost</th><th>Sale</th></tr>'+
+data.products.filter(p=>p.name.toLowerCase().includes(s)).map(p=>
+`<tr><td>${p.name}</td><td>${p.size}</td><td>${p.qty}</td><td>${money(p.cost)}</td><td>${money(p.price)}</td></tr>`).join('')+'</table>';
+}
+function options(){
+let html=data.products.map(p=>`<option value="${p.id}">${p.name} (${p.size}) - ${p.qty} pcs</option>`).join('');
+buyProduct.innerHTML=sellProduct.innerHTML=html;
+}
+function purchase(){
+let p=data.products.find(x=>x.id==buyProduct.value),q=+buyQty.value,r=+buyRate.value;
+if(!p||q<=0||r<=0)return alert('Enter valid purchase details');
+p.cost=(p.qty*p.cost+q*r)/(p.qty+q);
+p.qty+=q;
+data.purchases.push({date:new Date().toISOString(),name:p.name,qty:q,rate:r,total:q*r});
+save();alert('Purchase saved');
+}
+function sell(){
+let p=data.products.find(x=>x.id==sellProduct.value),q=+sellQty.value,r=+sellRate.value,paid=+received.value;
+if(!p||q<=0||q>p.qty||r<=0||paid<0||paid>q*r)return alert('Check quantity and payment');
+let total=q*r,profit=q*(r-p.cost),due=total-paid;
+p.qty-=q;
+let sale={date:new Date().toISOString(),name:p.name,size:p.size,qty:q,rate:r,cost:p.cost,total,profit,customer:sellCustomer.value||'Walk-in',phone:sellPhone.value,paid,due};
+data.sales.push(sale);
+if(sale.phone){
+let old=data.customers.find(c=>c.phone===sale.phone);
+if(old){old.due+=due;old.total+=total}
+else data.customers.push({name:sale.customer,phone:sale.phone,due,total});
+}
+save();
+let bill=`Empire Men's Wear\nProduct: ${p.name} ${p.size}\nQty: ${q}\nRate: ${r}\nTotal: ${total}\nPaid: ${paid}\nBalance: ${due}\nThank you!`;
+if(sale.phone)window.open('https://wa.me/91'+sale.phone.replace(/\D/g,'')+'?text='+encodeURIComponent(bill),'_blank');
+alert('Sale saved successfully');
+}
+function addExpense(){
+let n=expenseName.value.trim(),a=+expenseAmount.value;
+if(!n||a<=0)return alert('Enter expense details');
+data.expenses.push({date:new Date().toISOString(),name:n,amount:a});
+save();alert('Expense saved');
+}
+function refresh(){
+options();renderStock();
+let today=new Date().toDateString();
+let ts=data.sales.filter(s=>new Date(s.date).toDateString()===today);
+todaySale.textContent=money(ts.reduce((a,s)=>a+s.total,0));
+todayProfit.textContent=money(ts.reduce((a,s)=>a+s.profit,0));
+totalStock.textContent=data.products.reduce((a,p)=>a+p.qty,0);
+due.textContent=money(data.customers.reduce((a,c)=>a+c.due,0));
+allSales.textContent=money(data.sales.reduce((a,s)=>a+s.total,0));
+allPurchase.textContent=money(data.purchases.reduce((a,s)=>a+s.total,0));
+allProfit.textContent=money(data.sales.reduce((a,s)=>a+s.profit,0));
+allExpenses.textContent=money(data.expenses.reduce((a,e)=>a+e.amount,0));
+netProfit.textContent=money(data.sales.reduce((a,s)=>a+s.profit,0)-data.expenses.reduce((a,e)=>a+e.amount,0));
+salesList.innerHTML=data.sales.slice(-10).reverse().map(s=>`<p>${s.name} × ${s.qty} | ${money(s.total)} | Profit ${money(s.profit)}</p>`).join('');
+customerList.innerHTML=data.customers.map(c=>`<p>${c.name} | ${c.phone} | Due: ${money(c.due)}</p>`).join('');
+expenseList.innerHTML=data.expenses.slice(-15).reverse().map(e=>`<p>${e.name} | ${money(e.amount)}</p>`).join('');
+}
+function backup(){
+let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Empire-Backup.json';a.click();
+}
+refresh();
+</script>
+</body>
+</html>
