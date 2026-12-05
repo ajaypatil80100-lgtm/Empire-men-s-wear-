@@ -1,0 +1,17 @@
+{
+  "name": "Empire Men's Wear",
+  "short_name": "Empire",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0b0b",
+  "theme_color": "#d4af37",
+  "description": "Empire Men's Wear Shop Management App",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
