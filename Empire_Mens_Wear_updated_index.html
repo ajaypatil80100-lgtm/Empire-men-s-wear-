@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#c9a44c">
+<link rel="manifest" href="./manifest.json">
+<title>Empire Men's Wear</title>
+<style>
+:root{--gold:#c9a44c;--gold2:#e7c36b;--bg:#101114;--panel:#202126;--field:#303138;--muted:#bdbdc4;--line:#484950;--green:#42b883;--red:#ef6262}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif}
+header{background:var(--panel);padding:18px 12px;text-align:center;border-bottom:2px solid var(--gold)}
+header h1{color:var(--gold2);font-size:38px;margin:0}header p{margin:8px 0 0;font-size:15px}
+nav{display:flex;flex-wrap:wrap;gap:7px;padding:12px;max-width:1000px;margin:auto}
+button{background:var(--gold);color:#111;border:0;padding:11px 13px;border-radius:7px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}nav button{flex:1;min-width:90px}
+button.secondary{background:#3a3b42;color:#fff;border:1px solid #60616a}button.danger{background:#8f3030;color:#fff}button.success{background:#26734e;color:#fff}
+main{padding:12px;max-width:1000px;margin:auto}.card{background:var(--panel);padding:15px;border-radius:12px;margin:12px 0;border:1px solid #282a31}
+h2{color:var(--gold2);font-size:20px;margin:5px 0 16px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+label{display:block;color:#ddd;font-size:14px;margin-top:9px}
+input,select,textarea{width:100%;padding:12px;margin:6px 0 10px;background:var(--field);color:white;border:1px solid #555;border-radius:7px;font-size:16px}
+input[type=file]{padding:9px}input[type=checkbox]{width:auto;margin-right:6px}
+section{display:none}section.active{display:block}
+.big{font-size:25px;color:var(--gold2);font-weight:bold}.muted,small{color:var(--muted)}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.row button{flex:0 0 auto}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px;min-width:540px}td,th{padding:9px;border-bottom:1px solid #555;text-align:left;vertical-align:middle}th{color:var(--gold2)}
+.product-photo{width:62px;height:70px;object-fit:cover;border-radius:6px;background:#383941}.thumb{width:42px;height:48px;object-fit:cover;border-radius:5px;vertical-align:middle}
+.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#393a42;font-size:12px}.ok{color:#68d6a0}.bad{color:#ff8585}.warn{color:#ffd477}
+.actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{font-size:12px;padding:8px}
+.preview{max-width:110px;max-height:120px;object-fit:contain;display:none;margin:5px 0;border-radius:8px}
+.variant-row{display:grid;grid-template-columns:1fr 1fr 90px 40px;gap:6px;align-items:center;margin:6px 0}
+.variant-row input,.variant-row select{margin:0;min-width:0}.variant-row button{padding:9px}
+.cartline{border-bottom:1px solid #4a4b52;padding:10px 0}.bill-paper{background:#fff;color:#171717;padding:18px;border-radius:5px;max-width:600px;margin:10px auto;font-family:Arial,sans-serif}
+.bill-paper h2,.bill-paper h3{color:#171717;margin:3px}.bill-paper table{min-width:0;color:#171717}.bill-paper td,.bill-paper th{border-bottom:1px solid #ddd}.bill-paper th{color:#333}
+.bill-total{font-size:22px;font-weight:bold}.hidden{display:none!important}
+@media(max-width:520px){header h1{font-size:32px}nav button{min-width:27%;font-size:13px;padding:10px 5px}.variant-row{grid-template-columns:1fr 1fr 65px 36px}.card{padding:12px}}
+</style>
+</head>
+<body>
+<header><h1>♛ EMPIRE</h1><p>MEN'S WEAR | SHOP MANAGEMENT</p></header>
+<nav>
+<button onclick="show('home')">Home</button><button onclick="show('stock')">Stock</button><button onclick="show('purchase')">Purchase</button><button onclick="show('sale')">Sales</button><button onclick="show('bills')">Bill History</button><button onclick="show('customer')">Customers</button><button onclick="show('expense')">Expenses</button><button onclick="show('report')">Reports</button>
+</nav>
+<main>
+<section id="home" class="active">
+<div class="grid">
+<div class="card"><p>Today's Sales</p><div class="big" id="todaySale">₹0</div></div>
+<div class="card"><p>Today's Gross Profit</p><div class="big" id="todayProfit">₹0</div></div>
+<div class="card"><p>Total Stock Pieces</p><div class="big" id="totalStock">0</div></div>
+<div class="card"><p>Customer Outstanding</p><div class="big" id="due">₹0</div></div>
+</div><div class="card"><h2>Welcome to Empire</h2><p class="muted">Stock, sales, bills and shop reports in one place.</p></div>
+</section>
+
+<section id="stock">
+<div class="card">
+<h2 id="productFormTitle">Add New Product</h2>
+<input type="hidden" id="editId">
+<label>Product Photo</label><input id="photo" type="file" accept="image/*" onchange="previewPhoto(event)">
+<img id="photoPreview" class="preview" alt="Product preview">
+<div class="grid">
+<div><label>Company / Brand Name</label><input id="brand" placeholder="POLO"></div>
+<div><label>Product Name</label><input id="pname" placeholder="Polo Shirt"></div>
+<div><label>Product Code</label><input id="code" placeholder="510"></div>
+<div><label>Category</label><input id="cat" placeholder="Shirt / Jeans / T-Shirt"></div>
+<div><label>Fabric</label><input id="fabric" placeholder="Cotton / Polyester"></div>
+<div><label>Purchase Rate per Piece (₹)</label><input id="cost" type="number" min="0" step="0.01" placeholder="Buying price"></div>
+<div><label>Selling Rate per Piece (₹)</label><input id="price" type="number" min="0" step="0.01" placeholder="Customer price"></div>
+</div>
+<label>Sizes, Colours and Quantity</label>
+<p class="muted"><small>एक प्रोडक्ट में हर साइज और कलर की अलग मात्रा डालें। जैसे M / Black / 2.</small></p>
+<div id="variantRows"></div>
+<button type="button" class="secondary" onclick="addVariantRow()">+ Add Size / Colour</button>
+<div class="row" style="margin-top:12px"><button onclick="saveProduct()">Save Product</button><button class="secondary" onclick="resetProductForm()">Clear</button></div>
+</div>
+<div class="card"><h2>Search Stock</h2><input id="search" placeholder="Search name, brand or code..." oninput="renderStock()"><div id="stockList"></div></div>
+</section>
+
+<section id="purchase">
+<div class="card"><h2>Purchase Entry</h2>
+<label>Product</label><select id="buyProduct" onchange="updatePurchaseVariants()"></select>
+<div class="grid"><div><label>Size / Colour</label><select id="buyVariant"></select></div><div><label>Quantity Purchased</label><input id="buyQty" type="number" min="1"></div><div><label>Purchase Rate per Piece (₹)</label><input id="buyRate" type="number" min="0.01" step="0.01"></div></div>
+<button onclick="purchase()">Save Purchase</button></div>
+<div class="card"><h2>Recent Purchases</h2><div id="purchaseList"></div></div>
+</section>
+
+<section id="sale">
+<div class="card"><h2>New Sale</h2>
+<label>Search Product Name / Code</label><input id="sellSearch" list="productSuggestions" placeholder="Type POLO or 510" oninput="matchSaleProduct()"><datalist id="productSuggestions"></datalist>
+<label>Product</label><select id="sellProduct" onchange="updateSaleVariants()"></select>
+<div class="grid"><div><label>Available Size / Colour</label><select id="sellVariant" onchange="updateSalePrice()"></select></div><div><label>Available Quantity</label><input id="availableQty" readonly placeholder="Select size and colour"></div><div><label>Quantity</label><input id="sellQty" type="number" min="1" value="1"></div></div>
+<label>Selling Price per Piece (₹)</label><input id="sellRate" type="number" readonly>
+<button onclick="addToCart()">+ Add to Bill</button>
+<div id="cart" class="card" style="margin-top:15px"><h2>Current Bill Items</h2><div id="cartItems" class="muted">No items added yet.</div></div>
+<div class="grid"><div><label>Customer Name</label><input id="sellCustomer" placeholder="Customer name"></div><div><label>Customer Mobile</label><input id="sellPhone" inputmode="numeric" placeholder="Mobile number"></div><div><label>Discount (₹)</label><input id="discount" type="number" min="0" value="0" oninput="renderCart()"></div><div><label>Amount Received (₹)</label><input id="received" type="number" min="0" placeholder="Full payment" oninput="renderCart()"></div></div>
+<div class="big" id="billGrandTotal">Grand Total: ₹0</div><p id="billBalance" class="muted">Balance: ₹0</p>
+<button onclick="completeSale()">Complete Sale & Create Bill</button>
+</div>
+</section>
+
+<section id="bills"><div class="card"><h2>Bill History</h2><input id="billSearch" placeholder="Search bill number / customer..." oninput="renderBills()"><div id="billList"></div></div><div id="billPreview"></div></section>
+
+<section id="customer"><div class="card"><h2>Customer Records</h2><div id="customerList"></div></div></section>
+<section id="expense"><div class="card"><h2>Add Shop Expense</h2><label>Expense Name</label><input id="expenseName" placeholder="Rent / Electricity / Salary"><label>Amount (₹)</label><input id="expenseAmount" type="number" min="0.01"><button onclick="addExpense()">Save Expense</button></div><div class="card"><h2>Expense History</h2><div id="expenseList"></div></div></section>
+<section id="report"><div class="card"><h2>Business Reports</h2><p>Total Sales: <b id="allSales">₹0</b></p><p>Total Purchase: <b id="allPurchase">₹0</b></p><p>Gross Profit: <b id="allProfit">₹0</b></p><p>Total Expenses: <b id="allExpenses">₹0</b></p><p>Net Profit: <b id="netProfit">₹0</b></p></div><div class="card"><h2>Data Backup</h2><button onclick="backup()">Download Backup</button><label>Restore Backup</label><input type="file" accept="application/json" onchange="restoreBackup(event)"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let data;
+try{data=JSON.parse(localStorage.getItem('empireData')||'{}')}catch(e){data={}}
+data.products=Array.isArray(data.products)?data.products:[];data.sales=Array.isArray(data.sales)?data.sales:[];data.purchases=Array.isArray(data.purchases)?data.purchases:[];data.expenses=Array.isArray(data.expenses)?data.expenses:[];data.customers=Array.isArray(data.customers)?data.customers:[];
+data.sales.forEach(s=>{if(!s.status)s.status='completed';if(!s.items)s.items=[{productId:s.productId||null,name:s.name||'Product',size:s.size||'',color:'',qty:Number(s.qty)||0,rate:Number(s.rate)||0,cost:Number(s.cost)||0,total:Number(s.total)||0,profit:Number(s.profit)||0}]});
+data.products=data.products.map(p=>{if(!Array.isArray(p.variants)){p.variants=[{id:'v'+p.id,size:p.size||'Free Size',color:'',qty:Number(p.qty)||0}]}return p});
+let cart=[],photoData='';
+function persist(){localStorage.setItem('empireData',JSON.stringify(data));refresh()}
+function money(n){return '₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2})}
+function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function show(id){document.querySelectorAll('main section').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');refresh()}
+function addVariantRow(size='',color='',qty=''){
+ const d=document.createElement('div');d.className='variant-row';
+ d.innerHTML=`<select class="vsize"><option value="">Size</option>${['XS','S','M','L','XL','XXL','XXXL','28','30','32','34','36','38','40','Free Size'].map(x=>`<option ${x===size?'selected':''}>${x}</option>`).join('')}</select><input class="vcolor" placeholder="Colour" value="${safe(color)}"><input class="vqty" type="number" min="0" placeholder="Qty" value="${qty}"><button type="button" class="danger" onclick="this.parentElement.remove()">×</button>`;
+ $('variantRows').appendChild(d)
+}
+function previewPhoto(e){let f=e.target.files[0];if(!f)return;if(f.size>1200000){alert('Photo 1.2 MB से छोटी रखें');e.target.value='';return}let r=new FileReader();r.onload=()=>{photoData=r.result;$('photoPreview').src=photoData;$('photoPreview').style.display='block'};r.readAsDataURL(f)}
+function resetProductForm(){['editId','brand','pname','code','cat','fabric','cost','price'].forEach(x=>$(x).value='');$('photo').value='';$('photoPreview').style.display='none';photoData='';$('variantRows').innerHTML='';addVariantRow();$('productFormTitle').textContent='Add New Product'}
+function saveProduct(){
+ let id=$('editId').value,brand=$('brand').value.trim(),name=$('pname').value.trim(),code=$('code').value.trim(),category=$('cat').value.trim(),fabric=$('fabric').value.trim(),cost=+$('cost').value,price=+$('price').value;
+ let variants=[...$('variantRows').querySelectorAll('.variant-row')].map(r=>({size:r.querySelector('.vsize').value,color:r.querySelector('.vcolor').value.trim(),qty:Number(r.querySelector('.vqty').value)})).filter(v=>v.size&&Number.isFinite(v.qty)&&v.qty>=0);
+ if(!name||!code||cost<=0||price<=0||!variants.length){alert('Product name, code, rates और कम से कम एक size/colour quantity भरें');return}
+ if(data.products.some(p=>p.code===code&&String(p.id)!==String(id))){alert('यह Product Code पहले से मौजूद है');return}
+ let old=data.products.find(p=>String(p.id)===String(id));
+ let p={id:old?old.id:Date.now(),brand,name,code,category,fabric,cost,price,photo:photoData||old?.photo||'',variants};
+ if(old)data.products[data.products.indexOf(old)]=p;else data.products.push(p);
+ resetProductForm();persist();alert('Product saved successfully')
+}
+function renderStock(){
+ let q=($('search')?.value||'').toLowerCase(),arr=data.products.filter(p=>[p.name,p.brand,p.code,p.category,p.fabric].join(' ').toLowerCase().includes(q));
+ $('stockList').innerHTML=arr.length?'<div class="table-wrap"><table><tr><th>Photo</th><th>Product / Code</th><th>Variants & Qty</th><th>Cost</th><th>Sale</th><th>Action</th></tr>'+arr.map(p=>`<tr><td>${p.photo?`<img class="thumb" src="${p.photo}">`:'—'}</td><td><b>${safe(p.brand)} ${safe(p.name)}</b><br><small>Code: ${safe(p.code||'—')} • ${safe(p.fabric||'')}</small></td><td>${p.variants.map(v=>`${safe(v.size)} ${safe(v.color)}: <b>${v.qty}</b>`).join('<br>')}<br><small>Total: ${p.variants.reduce((a,v)=>a+v.qty,0)}</small></td><td>${money(p.cost)}</td><td>${money(p.price)}</td><td><div class="actions"><button class="secondary" onclick="editProduct(${p.id})">Edit</button><button class="danger" onclick="deleteProduct(${p.id})">Delete</button></div></td></tr>`).join('')+'</table></div>':'<p class="muted">No products found.</p>'
+}
+function editProduct(id){let p=data.products.find(x=>x.id===id);if(!p)return;$('editId').value=p.id;$('brand').value=p.brand||'';$('pname').value=p.name;$('code').value=p.code||'';$('cat').value=p.category||p.cat||'';$('fabric').value=p.fabric||'';$('cost').value=p.cost;$('price').value=p.price;photoData=p.photo||'';if(photoData){$('photoPreview').src=photoData;$('photoPreview').style.display='block'}$('variantRows').innerHTML='';p.variants.forEach(v=>addVariantRow(v.size,v.color,v.qty));$('productFormTitle').textContent='Edit Product';window.scrollTo(0,0)}
+function deleteProduct(id){let p=data.products.find(x=>x.id===id);if(!p)return;if(!confirm(`Delete ${p.name} (${p.code})? पुराने sales/bills का रिकॉर्ड रहेगा।`))return;data.products=data.products.filter(x=>x.id!==id);persist()}
+function productOptions(){let opts=data.products.map(p=>`<option value="${p.id}">${safe(p.brand)} ${safe(p.name)} (${safe(p.code||'')})</option>`).join('');$('buyProduct').innerHTML=opts;$('sellProduct').innerHTML=opts;$('productSuggestions').innerHTML=data.products.map(p=>`<option value="${safe(p.code||p.name)}">${safe(p.name)}</option>`).join('')}
+function variantOptions(productId,selectId,onlyAvailable=false){let p=data.products.find(x=>String(x.id)===String(productId));let vs=p?p.variants.filter(v=>!onlyAvailable||v.qty>0):[];$(selectId).innerHTML=vs.map(v=>`<option value="${v.id}">${safe(v.size)} ${safe(v.color)} — ${v.qty} available</option>`).join('');if(!vs.length)$(selectId).innerHTML='<option value="">No available stock</option>'}
+function updatePurchaseVariants(){variantOptions($('buyProduct').value,'buyVariant')}
+function updateSaleVariants(){variantOptions($('sellProduct').value,'sellVariant',true);updateSalePrice()}
+function updateSalePrice(){let p=data.products.find(x=>String(x.id)===$('sellProduct').value),v=p?.variants.find(x=>String(x.id)===$('sellVariant').value);$('availableQty').value=v?v.qty:0;$('sellRate').value=p?p.price:''}
+function matchSaleProduct(){let q=$('sellSearch').value.toLowerCase(),p=data.products.find(x=>String(x.code||'').toLowerCase()===q||x.name.toLowerCase()===q||(`${x.brand} ${x.name}`).toLowerCase()===q);if(p){$('sellProduct').value=p.id;updateSaleVariants()}}
+function purchase(){let p=data.products.find(x=>String(x.id)===$('buyProduct').value),v=p?.variants.find(x=>String(x.id)===$('buyVariant').value),q=+$('buyQty').value,r=+$('buyRate').value;if(!p||!v||q<=0||r<=0){alert('Purchase details सही भरें');return}v.qty+=q;p.cost=r;data.purchases.push({id:Date.now(),date:new Date().toISOString(),productId:p.id,name:p.name,code:p.code,size:v.size,color:v.color,qty:q,rate:r,total:q*r});$('buyQty').value=$('buyRate').value='';persist();alert('Purchase saved')}
+function addToCart(){let p=data.products.find(x=>String(x.id)===$('sellProduct').value),v=p?.variants.find(x=>String(x.id)===$('sellVariant').value),q=+$('sellQty').value;if(!p||!v||q<=0||q>v.qty){alert('Available stock और quantity जाँचें');return}let existing=cart.find(x=>x.productId===p.id&&x.variantId===v.id);if(existing){if(existing.qty+q>v.qty){alert('इतना stock उपलब्ध नहीं है');return}existing.qty+=q}else cart.push({productId:p.id,variantId:v.id,name:p.name,brand:p.brand||'',code:p.code||'',size:v.size,color:v.color,qty:q,rate:p.price,cost:p.cost,photo:p.photo||''});renderCart()}
+function cartTotal(){return cart.reduce((a,x)=>a+x.qty*x.rate,0)}
+function renderCart(){let sub=cartTotal(),disc=Math.max(0,Math.min(+$('discount').value||0,sub)),total=sub-disc,paid=$('received').value===''?total:Math.max(0,+$('received').value);$('cartItems').innerHTML=cart.length?cart.map((x,i)=>`<div class="cartline"><b>${safe(x.brand)} ${safe(x.name)}</b> (${safe(x.code)})<br><small>${safe(x.size)} ${safe(x.color)} × ${x.qty} × ${money(x.rate)}</small><div class="row"><b>${money(x.qty*x.rate)}</b><button class="danger" onclick="removeCart(${i})">Remove</button></div></div>`).join(''):'No items added yet.';$('billGrandTotal').textContent='Grand Total: '+money(total);$('billBalance').textContent='Balance: '+money(Math.max(0,total-paid))}
+function removeCart(i){cart.splice(i,1);renderCart()}
+function completeSale(){if(!cart.length){alert('पहले बिल में सामान जोड़ें');return}let sub=cartTotal(),discount=Math.max(0,Math.min(+$('discount').value||0,sub)),total=sub-discount,paid=$('received').value===''?total:+$('received').value;if(paid<0||paid>total){alert('Received amount total से ज्यादा नहीं हो सकता');return}for(let x of cart){let p=data.products.find(p=>p.id===x.productId),v=p?.variants.find(v=>v.id===x.variantId);if(!v||v.qty<x.qty){alert(`${x.name} ${x.size} का stock बदल गया है। फिर जाँचें।`);return}}
+ let items=cart.map(x=>({...x,total:x.qty*x.rate,profit:x.qty*(x.rate-x.cost)}));items.forEach(x=>{let p=data.products.find(p=>p.id===x.productId),v=p.variants.find(v=>v.id===x.variantId);v.qty-=x.qty});
+ let profit=items.reduce((a,x)=>a+x.profit,0)-discount,phone=$('sellPhone').value.trim(),customer=$('sellCustomer').value.trim()||'Walk-in',due=total-paid;
+ let sale={id:Date.now(),billNo:'EM-'+String(data.sales.length+1).padStart(4,'0'),date:new Date().toISOString(),items,subtotal:sub,discount,total,paid,due,profit,customer,phone,status:'completed'};
+ data.sales.push(sale);if(phone){let c=data.customers.find(c=>c.phone===phone);if(c){c.due=(c.due||0)+due;c.total=(c.total||0)+total}else data.customers.push({name:customer,phone,due,total})}
+ cart=[];$('sellCustomer').value=$('sellPhone').value=$('sellSearch').value='';$('discount').value='0';$('received').value='';persist();alert('Sale saved. Bill created.');show('bills');viewBill(sale.id)
+}
+function billHTML(s){let rows=s.items.map(x=>`<tr><td>${safe(x.name)}<br><small>${safe(x.code||'')}</small></td><td>${safe(x.size)} ${safe(x.color||'')}</td><td>${x.qty}</td><td>${money(x.rate)}</td><td>${money(x.qty*x.rate)}</td></tr>`).join('');return `<div class="bill-paper" id="printBill"><div style="text-align:center"><h2 style="font-size:28px;color:#a27b25">♛ EMPIRE</h2><h3>MEN'S WEAR</h3><p>CHALISGAON, JALGAON</p><p>SALES RECEIPT</p></div><hr><p><b>Bill:</b> ${safe(s.billNo)} &nbsp; <b>Date:</b> ${new Date(s.date).toLocaleString('en-IN')}</p><p><b>Customer:</b> ${safe(s.customer)} ${s.phone?' | '+safe(s.phone):''}</p><table><tr><th>Product</th><th>Size / Colour</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>${rows}</table><p style="text-align:right">Subtotal: ${money(s.subtotal)}</p><p style="text-align:right">Discount: ${money(s.discount)}</p><p class="bill-total" style="text-align:right">TOTAL: ${money(s.total)}</p><p style="text-align:right">Received: ${money(s.paid)}<br>Balance: ${money(s.due)}</p><hr><p style="text-align:center">THANK YOU FOR SHOPPING WITH EMPIRE<br>VISIT AGAIN!</p></div>`}
+function viewBill(id){let s=data.sales.find(x=>x.id===id);if(!s)return;$('billPreview').innerHTML=billHTML(s)+`<div class="actions" style="justify-content:center;margin:10px"><button onclick="printBill(${id})">Print / Save PDF</button><button class="success" onclick="shareBill(${id})">WhatsApp Bill</button>${s.status==='completed'?`<button class="danger" onclick="cancelBill(${id})">Cancel Bill</button>`:''}</div>`;window.scrollTo(0,document.body.scrollHeight)}
+function printBill(id){let s=data.sales.find(x=>x.id===id);if(!s)return;let w=window.open('','_blank');if(!w){alert('Pop-up allow करें');return}w.document.write(`<html><head><title>${s.billNo}</title><style>body{font-family:Arial;padding:20px;color:#111}.bill-paper{max-width:650px;margin:auto}table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #ccc;text-align:left}th{background:#eee}.bill-total{font-size:22px;font-weight:bold}@media print{button{display:none}}</style></head><body>${billHTML(s)}<script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close()}
+function shareBill(id){let s=data.sales.find(x=>x.id===id);if(!s)return;let textBill=`EMPIRE MEN'S WEAR\nBill: ${s.billNo}\nCustomer: ${s.customer}\n`+s.items.map(x=>`${x.name} ${x.size} ${x.color||''} x${x.qty} = ${money(x.qty*x.rate)}`).join('\n')+`\nSubtotal: ${money(s.subtotal)}\nDiscount: ${money(s.discount)}\nTOTAL: ${money(s.total)}\nReceived: ${money(s.paid)}\nBalance: ${money(s.due)}\nThank you!`;if(s.phone){let ph=s.phone.replace(/\D/g,'');window.open('https://wa.me/'+(ph.length===10?'91':'')+ph+'?text='+encodeURIComponent(textBill),'_blank')}else if(navigator.share)navigator.share({text:textBill});else{navigator.clipboard?.writeText(textBill);alert('Bill text copied')}}
+function cancelBill(id){let s=data.sales.find(x=>x.id===id);if(!s||s.status!=='completed')return;if(!confirm(`Bill ${s.billNo} cancel करें? Stock वापस जुड़ जाएगा।`))return;for(let x of s.items){let p=data.products.find(p=>p.id===x.productId),v=p?.variants.find(v=>v.id===x.variantId);if(v)v.qty+=x.qty}s.status='cancelled';s.cancelledAt=new Date().toISOString();if(s.phone){let c=data.customers.find(c=>c.phone===s.phone);if(c){c.due=Math.max(0,(c.due||0)-s.due);c.total=Math.max(0,(c.total||0)-s.total)}}persist();renderBills();viewBill(id);alert('Bill cancelled. Stock restored.')}
+function renderBills(){let q=($('billSearch')?.value||'').toLowerCase(),arr=[...data.sales].reverse().filter(s=>(s.billNo+' '+s.customer).toLowerCase().includes(q));$('billList').innerHTML=arr.length?arr.map(s=>`<div class="cartline"><div class="row"><b>${safe(s.billNo)} — ${safe(s.customer)}</b><span class="${s.status==='cancelled'?'bad':'ok'}">${s.status==='cancelled'?'Cancelled':'Completed'}</span></div>${money(s.total)} • ${new Date(s.date).toLocaleDateString('en-IN')}<div class="actions"><button class="secondary" onclick="viewBill(${s.id})">View Bill</button>${s.status==='completed'?`<button class="danger" onclick="cancelBill(${s.id})">Cancel</button>`:''}</div></div>`).join(''):'No bills yet'}
+function addExpense(){let n=$('expenseName').value.trim(),a=+$('expenseAmount').value;if(!n||a<=0){alert('Enter expense details');return}data.expenses.push({date:new Date().toISOString(),name:n,amount:a});$('expenseName').value=$('expenseAmount').value='';persist();alert('Expense saved')}
+function refresh(){productOptions();renderStock();updatePurchaseVariants();updateSaleVariants();renderCart();renderBills();let valid=data.sales.filter(s=>s.status!=='cancelled'),today=new Date().toDateString(),ts=valid.filter(s=>new Date(s.date).toDateString()===today);$('todaySale').textContent=money(ts.reduce((a,s)=>a+s.total,0));$('todayProfit').textContent=money(ts.reduce((a,s)=>a+s.profit,0));$('totalStock').textContent=data.products.reduce((a,p)=>a+p.variants.reduce((b,v)=>b+v.qty,0),0);$('due').textContent=money(data.customers.reduce((a,c)=>a+(c.due||0),0));$('allSales').textContent=money(valid.reduce((a,s)=>a+s.total,0));$('allPurchase').textContent=money(data.purchases.reduce((a,p)=>a+p.total,0));$('allProfit').textContent=money(valid.reduce((a,s)=>a+s.profit,0));let ex=data.expenses.reduce((a,e)=>a+e.amount,0);$('allExpenses').textContent=money(ex);$('netProfit').textContent=money(valid.reduce((a,s)=>a+s.profit,0)-ex);$('customerList').innerHTML=data.customers.map(c=>`<p>${safe(c.name)} | ${safe(c.phone)} | Due: ${money(c.due)}</p>`).join('')||'<p class="muted">No customers yet.</p>';$('expenseList').innerHTML=data.expenses.slice(-20).reverse().map(e=>`<p>${safe(e.name)} | ${money(e.amount)}</p>`).join('')||'<p class="muted">No expenses yet.</p>';$('purchaseList').innerHTML=data.purchases.slice(-15).reverse().map(p=>`<p>${safe(p.name)} ${safe(p.size||'')} ${safe(p.color||'')} × ${p.qty} | ${money(p.total)}</p>`).join('')||'<p class="muted">No purchases yet.</p>'}
+function backup(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Empire-Backup.json';a.click();URL.revokeObjectURL(a.href)}
+function restoreBackup(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.products||!d.sales)throw Error();if(confirm('Current data replace करके backup restore करें? पहले backup डाउनलोड कर लें.')){localStorage.setItem('empireData',JSON.stringify(d));location.reload()}}catch(err){alert('Invalid backup file')}};r.readAsText(f)}
+if(!data.products.length){/* empty store is fine */}
+if(data.products.some(p=>!p.variants||!p.code)){/* old records are retained and shown; edit to add codes */}
+if(!data.products.length||!data.products[0].variants?.length){/* no-op */}
+addVariantRow();persist();
+if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}))}
+</script>
+</body>
+</html>
