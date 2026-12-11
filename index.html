@@ -34,6 +34,7 @@ section{display:none}section.active{display:block}
 .bill-total{font-size:22px;font-weight:bold}.hidden{display:none!important}
 @media(max-width:520px){header h1{font-size:32px}nav button{min-width:27%;font-size:13px;padding:10px 5px}.variant-row{grid-template-columns:1fr 1fr 65px 36px}.card{padding:12px}}
 </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 </head>
 <body>
 <header><h1>♛ EMPIRE</h1><p>MEN'S WEAR | SHOP MANAGEMENT</p></header>
@@ -156,9 +157,68 @@ function completeSale(){if(!cart.length){alert('पहले बिल में
  cart=[];$('sellCustomer').value=$('sellPhone').value=$('sellSearch').value='';$('discount').value='0';$('received').value='';persist();alert('Sale saved. Bill created.');show('bills');viewBill(sale.id)
 }
 function billHTML(s){let rows=s.items.map(x=>`<tr><td>${safe(x.name)}<br><small>${safe(x.code||'')}</small></td><td>${safe(x.size)} ${safe(x.color||'')}</td><td>${x.qty}</td><td>${money(x.rate)}</td><td>${money(x.qty*x.rate)}</td></tr>`).join('');return `<div class="bill-paper" id="printBill"><div style="text-align:center"><h2 style="font-size:28px;color:#a27b25">♛ EMPIRE</h2><h3>MEN'S WEAR</h3><p>CHALISGAON, JALGAON</p><p>SALES RECEIPT</p></div><hr><p><b>Bill:</b> ${safe(s.billNo)} &nbsp; <b>Date:</b> ${new Date(s.date).toLocaleString('en-IN')}</p><p><b>Customer:</b> ${safe(s.customer)} ${s.phone?' | '+safe(s.phone):''}</p><table><tr><th>Product</th><th>Size / Colour</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>${rows}</table><p style="text-align:right">Subtotal: ${money(s.subtotal)}</p><p style="text-align:right">Discount: ${money(s.discount)}</p><p class="bill-total" style="text-align:right">TOTAL: ${money(s.total)}</p><p style="text-align:right">Received: ${money(s.paid)}<br>Balance: ${money(s.due)}</p><hr><p style="text-align:center">THANK YOU FOR SHOPPING WITH EMPIRE<br>VISIT AGAIN!</p></div>`}
-function viewBill(id){let s=data.sales.find(x=>x.id===id);if(!s)return;$('billPreview').innerHTML=billHTML(s)+`<div class="actions" style="justify-content:center;margin:10px"><button onclick="printBill(${id})">Print / Save PDF</button><button class="success" onclick="shareBill(${id})">WhatsApp Bill</button>${s.status==='completed'?`<button class="danger" onclick="cancelBill(${id})">Cancel Bill</button>`:''}</div>`;window.scrollTo(0,document.body.scrollHeight)}
+function viewBill(id){
+ let s=data.sales.find(x=>x.id===id);
+ if(!s)return;
+ $('billPreview').innerHTML=billHTML(s)+`<div class="actions" style="justify-content:center;margin:10px">
+ <button onclick="downloadPDF(${id})">Download PDF</button>
+ <button class="success" onclick="sharePDF(${id})">WhatsApp PDF</button>
+ <button class="secondary" onclick="printBill(${id})">Print</button>
+ ${s.status==='completed'?`<button class="danger" onclick="cancelBill(${id})">Cancel Bill</button>`:''}
+ </div>`;
+ window.scrollTo(0,document.body.scrollHeight);
+}
 function printBill(id){let s=data.sales.find(x=>x.id===id);if(!s)return;let w=window.open('','_blank');if(!w){alert('Pop-up allow करें');return}w.document.write(`<html><head><title>${s.billNo}</title><style>body{font-family:Arial;padding:20px;color:#111}.bill-paper{max-width:650px;margin:auto}table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #ccc;text-align:left}th{background:#eee}.bill-total{font-size:22px;font-weight:bold}@media print{button{display:none}}</style></head><body>${billHTML(s)}<script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close()}
-function shareBill(id){let s=data.sales.find(x=>x.id===id);if(!s)return;let textBill=`EMPIRE MEN'S WEAR\nBill: ${s.billNo}\nCustomer: ${s.customer}\n`+s.items.map(x=>`${x.name} ${x.size} ${x.color||''} x${x.qty} = ${money(x.qty*x.rate)}`).join('\n')+`\nSubtotal: ${money(s.subtotal)}\nDiscount: ${money(s.discount)}\nTOTAL: ${money(s.total)}\nReceived: ${money(s.paid)}\nBalance: ${money(s.due)}\nThank you!`;if(s.phone){let ph=s.phone.replace(/\D/g,'');window.open('https://wa.me/'+(ph.length===10?'91':'')+ph+'?text='+encodeURIComponent(textBill),'_blank')}else if(navigator.share)navigator.share({text:textBill});else{navigator.clipboard?.writeText(textBill);alert('Bill text copied')}}
+async function createBillPDF(id){
+ let s=data.sales.find(x=>x.id===id);
+ if(!s)throw new Error('Bill not found');
+ if(typeof html2pdf==='undefined')throw new Error('PDF library not loaded. Internet connection check करें.');
+ const holder=document.createElement('div');
+ holder.innerHTML=billHTML(s);
+ holder.style.cssText='position:fixed;left:-10000px;top:0;width:720px;background:#fff;z-index:-1;';
+ document.body.appendChild(holder);
+ try{
+  const options={
+   margin:10,
+   image:{type:'jpeg',quality:0.98},
+   html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},
+   jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}
+  };
+  const blob=await html2pdf().set(options).from(holder.firstElementChild).outputPdf('blob');
+  return new File([blob],`${s.billNo}.pdf`,{type:'application/pdf'});
+ }finally{
+  holder.remove();
+ }
+}
+async function downloadPDF(id){
+ try{
+  const file=await createBillPDF(id);
+  const url=URL.createObjectURL(file);
+  const a=document.createElement('a');
+  a.href=url;a.download=file.name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),15000);
+ }catch(err){
+  alert(err.message||'PDF डाउनलोड नहीं हो पाया।');
+ }
+}
+async function sharePDF(id){
+ try{
+  const file=await createBillPDF(id);
+  if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],title:'Empire Men\'s Wear Bill',text:'Empire Men\'s Wear का बिल'});
+  }else{
+   const url=URL.createObjectURL(file);
+   const a=document.createElement('a');
+   a.href=url;a.download=file.name;
+   document.body.appendChild(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),15000);
+   alert('PDF डाउनलोड हो गया। अब WhatsApp खोलकर इस PDF को अटैच करके भेजें।');
+  }
+ }catch(err){
+  if(err.name!=='AbortError')alert(err.message||'PDF शेयर नहीं हो पाया। Download PDF बटन इस्तेमाल करें।');
+ }
+}
 function cancelBill(id){let s=data.sales.find(x=>x.id===id);if(!s||s.status!=='completed')return;if(!confirm(`Bill ${s.billNo} cancel करें? Stock वापस जुड़ जाएगा।`))return;for(let x of s.items){let p=data.products.find(p=>p.id===x.productId),v=p?.variants.find(v=>v.id===x.variantId);if(v)v.qty+=x.qty}s.status='cancelled';s.cancelledAt=new Date().toISOString();if(s.phone){let c=data.customers.find(c=>c.phone===s.phone);if(c){c.due=Math.max(0,(c.due||0)-s.due);c.total=Math.max(0,(c.total||0)-s.total)}}persist();renderBills();viewBill(id);alert('Bill cancelled. Stock restored.')}
 function renderBills(){let q=($('billSearch')?.value||'').toLowerCase(),arr=[...data.sales].reverse().filter(s=>(s.billNo+' '+s.customer).toLowerCase().includes(q));$('billList').innerHTML=arr.length?arr.map(s=>`<div class="cartline"><div class="row"><b>${safe(s.billNo)} — ${safe(s.customer)}</b><span class="${s.status==='cancelled'?'bad':'ok'}">${s.status==='cancelled'?'Cancelled':'Completed'}</span></div>${money(s.total)} • ${new Date(s.date).toLocaleDateString('en-IN')}<div class="actions"><button class="secondary" onclick="viewBill(${s.id})">View Bill</button>${s.status==='completed'?`<button class="danger" onclick="cancelBill(${s.id})">Cancel</button>`:''}</div></div>`).join(''):'No bills yet'}
 function addExpense(){let n=$('expenseName').value.trim(),a=+$('expenseAmount').value;if(!n||a<=0){alert('Enter expense details');return}data.expenses.push({date:new Date().toISOString(),name:n,amount:a});$('expenseName').value=$('expenseAmount').value='';persist();alert('Expense saved')}
